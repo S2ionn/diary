@@ -10,7 +10,8 @@ addEventListener("fetch", e => {
   if (e.request.method !== "GET" || !own(u)) return;
   e.respondWith((async () => {
     const saved = await caches.match(u.pathname), fresh = pull(e.request, u.pathname);
-    if (!saved) return fresh;
+    e.waitUntil(fresh.catch(() => {}));
+    if (!saved || u.search === "?new") return fresh;
     return Promise.race([fresh.catch(() => saved), new Promise(r => setTimeout(r, 5000, saved))]);
   })());
 });
